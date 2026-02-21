@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kick Mini • Autoplay + Proxy Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        
+        .embed-card {
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        .embed-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+        }
+        
+        .player-container {
+            width: 178px;
+            height: 100px;
+            background: #000;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 0 0 12px 12px;
+            position: relative;
+        }
+        iframe {
+            width: 100% !important;
+            height: 100% !important;
+            background: #0a0a0a;
+            border: none;
+        }
+        
+        .tail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1.5rem;
+            max-width: 4200px;
+            margin: 0 auto;
+            justify-content: center;
+            padding: 0 1rem;
+        }
+        
+        .proxy-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            font-family: ui-monospace, monospace;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen pb-12">
+    <div class="max-w-7xl mx-auto px-6 py-10">
+        <!-- WARNING -->
+        <div class="mb-10 bg-red-950/80 border border-red-800 rounded-3xl p-6 text-center backdrop-blur-sm">
+            <p class="text-red-400 font-bold text-lg flex items-center justify-center gap-3">
+                ⚠️ EDUCATIONAL TESTING TOOL ONLY
+            </p>
+            <p class="text-red-500 text-sm mt-2 max-w-md mx-auto">
+                Kick bans accounts for viewbotting. This is for testing purposes only. 
+                Use at your own risk. No responsibility taken.
+            </p>
+        </div>
+
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center gap-x-4 mb-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-rose-500 rounded-3xl flex items-center justify-center text-4xl shadow-xl">📺</div>
+                <h1 class="text-7xl font-black tracking-tighter">Kick <span class="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-rose-400">MINI</span></h1>
+            </div>
+            <p id="headerCount" class="text-4xl font-semibold text-rose-400 tracking-tight">100 MINI AUTOPLAY EMBEDS</p>
+            <p class="text-zinc-500 mt-2 text-lg">IP rotation • Your proxies • Fully configurable</p>
+        </div>
+
+        <!-- Settings -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-12">
+            <!-- Proxy Settings -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <span class="text-emerald-400">🛡️</span>
+                        Proxy List
+                    </h2>
+                    <span id="proxyCount" class="text-xs bg-zinc-800 text-zinc-400 px-3 py-1 rounded-full font-mono">0 proxies</span>
+                </div>
+                
+                <textarea id="proxyList" rows="9" 
+                    class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-500 rounded-2xl p-5 text-sm font-mono resize-y min-h-[200px] focus:outline-none"
+                    placeholder="http://ip:port&#10;socks4://ip:port"></textarea>
+                
+                <div class="mt-6">
+                    <label class="block text-zinc-400 text-sm mb-2">Rotate proxy every</label>
+                    <div class="flex items-center gap-3">
+                        <input id="rotateEvery" type="number" value="5" min="1" 
+                            class="flex-1 bg-zinc-950 border border-zinc-700 rounded-2xl px-6 py-4 text-lg font-mono focus:outline-none focus:border-violet-500">
+                        <span class="text-zinc-500 text-sm whitespace-nowrap">embeds</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Embed Settings -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+                <h2 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                    <span class="text-violet-400">📊</span>
+                    Embed Settings
+                </h2>
+                
+                <div class="mb-7">
+                    <label class="block text-zinc-400 text-sm mb-2">Number of mini embeds</label>
+                    <div class="flex gap-3">
+                        <input id="numEmbeds" type="number" value="100" min="1" max="300" 
+                            class="flex-1 bg-zinc-950 border border-zinc-700 rounded-2xl px-6 py-4 text-2xl font-mono focus:outline-none focus:border-violet-500 text-center">
+                    </div>
+                    
+                    <!-- Quick buttons -->
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <button onclick="quickSet(25)" 
+                            class="quick-btn text-xs px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">25</button>
+                        <button onclick="quickSet(50)" 
+                            class="quick-btn text-xs px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">50</button>
+                        <button onclick="quickSet(75)" 
+                            class="quick-btn text-xs px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">75</button>
+                        <button onclick="quickSet(100)" 
+                            class="quick-btn text-xs px-4 py-2 bg-violet-600 hover:bg-violet-500 rounded-2xl transition-colors font-semibold">100</button>
+                        <button onclick="quickSet(150)" 
+                            class="quick-btn text-xs px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">150</button>
+                        <button onclick="quickSet(200)" 
+                            class="quick-btn text-xs px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition-colors">200</button>
+                    </div>
+                </div>
+
+                <button onclick="saveSettings()" 
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 py-4 rounded-2xl font-semibold text-base transition-all active:scale-[0.985]">
+                    💾 SAVE SETTINGS
+                </button>
+            </div>
+        </div>
+
+        <!-- Username + Load -->
+        <div class="max-w-xl mx-auto mb-16">
+            <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-2 flex items-center gap-3 shadow-2xl">
+                <input id="usernameInput" type="text" placeholder="xqc, pokimane, kai..." 
+                    class="flex-1 bg-transparent px-8 py-6 text-xl outline-none placeholder-zinc-500 font-medium"
+                    onkeypress="if(event.key === 'Enter') loadEmbeds()">
+                
+                <button onclick="loadEmbeds()" id="loadButton"
+                    class="bg-white text-black hover:bg-zinc-100 px-10 py-6 rounded-2xl font-semibold text-lg transition-all active:scale-95 flex items-center gap-3">
+                    <span>LOAD</span>
+                    <span id="loadN" class="font-mono text-rose-500">100</span>
+                    <span class="text-xs opacity-70">MINI</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div id="status" class="hidden text-center mb-12">
+            <div class="inline-flex items-center gap-4 bg-zinc-900 border border-zinc-700 rounded-full px-10 py-4 shadow-inner">
+                <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
+                <span id="statusText" class="font-semibold text-xl text-emerald-300"></span>
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div id="embedsGrid" class="tail-grid"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-32">
+            <div class="mx-auto w-28 h-28 bg-zinc-900 rounded-3xl flex items-center justify-center text-7xl mb-8 shadow-inner">📺</div>
+            <p class="text-3xl font-medium text-zinc-400 mb-3">Ready when you are</p>
+            <p class="text-zinc-500 max-w-xs mx-auto">Add proxies • Choose count • Enter username • Load mini embeds</p>
+        </div>
+    </div>
+
+    <script>
+        // Load saved settings
+        function loadSettings() {
+            const savedProxies = localStorage.getItem('kickProxies');
+            if (savedProxies) document.getElementById('proxyList').value = savedProxies;
+            
+            const savedRotate = localStorage.getItem('kickRotateEvery');
+            if (savedRotate) document.getElementById('rotateEvery').value = savedRotate;
+
+            const savedNum = localStorage.getItem('kickNumEmbeds');
+            if (savedNum) {
+                document.getElementById('numEmbeds').value = savedNum;
+            }
+            
+            updateProxyCount();
+            updateLoadN();
+        }
+
+        function saveSettings() {
+            const proxies = document.getElementById('proxyList').value.trim();
+            localStorage.setItem('kickProxies', proxies);
+            localStorage.setItem('kickRotateEvery', document.getElementById('rotateEvery').value);
+            localStorage.setItem('kickNumEmbeds', document.getElementById('numEmbeds').value);
+            
+            updateProxyCount();
+            alert('✅ Settings saved to browser. They will load automatically next time.');
+        }
+
+        function updateProxyCount() {
+            const lines = document.getElementById('proxyList').value.trim().split('\n').filter(Boolean).length;
+            document.getElementById('proxyCount').textContent = `${lines} proxy${lines === 1 ? '' : 'ies'}`;
+        }
+
+        function quickSet(n) {
+            document.getElementById('numEmbeds').value = n;
+            updateLoadN();
+        }
+
+        function updateLoadN() {
+            const n = Math.max(1, Math.min(300, parseInt(document.getElementById('numEmbeds').value) || 100));
+            document.getElementById('loadN').textContent = n;
+        }
+
+        function loadEmbeds() {
+            let username = document.getElementById('usernameInput').value.trim()
+                .replace(/[@\/]/g, '')
+                .toLowerCase();
+            
+            if (!username) {
+                alert("⚠️ Please enter a valid Kick username");
+                return;
+            }
+
+            const numInput = document.getElementById('numEmbeds');
+            let num = Math.max(1, Math.min(300, parseInt(numInput.value) || 100));
+            numInput.value = num; // clamp visible value
+
+            const proxyText = document.getElementById('proxyList').value.trim();
+            const proxies = proxyText ? proxyText.split('\n').map(p => p.trim()).filter(Boolean) : [""];
+            const rotateEvery = parseInt(document.getElementById('rotateEvery').value) || 5;
+
+            // Update header & status
+            document.getElementById('headerCount').innerHTML = `
+                <span class="text-rose-400">${num}</span> MINI AUTOPLAY EMBEDS
+            `;
+            document.getElementById('statusText').innerHTML = `
+                ${num} × MINI FOR <span class="font-bold text-white">${username}</span>
+            `;
+            document.getElementById('status').classList.remove('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+
+            const grid = document.getElementById('embedsGrid');
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= num; i++) {
+                const proxyIndex = Math.floor((i - 1) / rotateEvery) % proxies.length;
+                const base = `https://player.kick.com/${username}?autoplay=true&muted=true`;
+                
+                let src = base;
+                const proxy = proxies[proxyIndex];
+
+                if (proxy) {
+                    if (proxy.includes('?')) {
+                        src = proxy + (proxy.endsWith('?') ? '' : '&') + 'url=' + encodeURIComponent(base);
+                    } else {
+                        src = (proxy.endsWith('/') ? proxy : proxy + '/') + base;
+                    }
+                }
+
+                const label = proxy ? `IP${proxyIndex + 1}` : 'DIRECT';
+
+                const card = document.createElement('div');
+                card.className = `embed-card bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl`;
+                card.innerHTML = `
+                    <div class="h-9 bg-zinc-950 flex items-center px-4 text-[10px] border-b border-zinc-800 font-medium">
+                        <span class="font-mono text-zinc-500">#${i.toString().padStart(3, '0')}</span>
+                        <span class="ml-auto text-rose-400 text-xs">mini</span>
+                        <span class="proxy-badge ml-2 bg-emerald-950 text-emerald-400">${label}</span>
+                    </div>
+                    <div class="player-container">
+                        <iframe src="${src}" frameborder="0" scrolling="no" loading="lazy" allow="autoplay"></iframe>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // Live updates
+        document.getElementById('numEmbeds').addEventListener('input', updateLoadN);
+        document.getElementById('proxyList').addEventListener('input', updateProxyCount);
+
+        // Init
+        window.onload = () => {
+            loadSettings();
+            updateLoadN();
+        };
+    </script>
+</body>
+</html>
